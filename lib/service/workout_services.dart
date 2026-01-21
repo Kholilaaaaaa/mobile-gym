@@ -116,39 +116,67 @@ class Workout {
 
   String get formattedExercises => '$exercises ${exercises == 1 ? 'exercise' : 'exercises'}';
 
-  // Get workout icon berdasarkan kategori
+  // Get workout icon berdasarkan nama workout baru
   IconData get workoutIcon {
-    if (kategori.toLowerCase().contains('yoga') || deskripsi.toLowerCase().contains('yoga')) {
+    final workoutName = namaWorkout.toLowerCase();
+    final workoutDesc = deskripsi.toLowerCase();
+    final workoutCategory = kategori.toLowerCase();
+    
+    // Deteksi berdasarkan nama workout baru
+    if (workoutName.contains('push up')) {
+      return Icons.fitness_center; // Icon untuk push up
+    } else if (workoutName.contains('shoulder press')) {
+      return Icons.arrow_upward; // Icon untuk shoulder press
+    } else if (workoutName.contains('t bar row')) {
+      return Icons.fitness_center; // Icon untuk rowing
+    }
+    
+    // Fallback berdasarkan deskripsi atau kategori
+    if (workoutDesc.contains('yoga') || workoutCategory.contains('flexibility')) {
       return Icons.self_improvement;
-    } else if (kategori.toLowerCase().contains('cardio') || deskripsi.toLowerCase().contains('cardio')) {
+    } else if (workoutDesc.contains('cardio') || workoutCategory.contains('cardio')) {
       return Icons.directions_run;
-    } else if (kategori.toLowerCase().contains('strength') || 
-               kategori.toLowerCase().contains('muscle') ||
-               namaWorkout.toLowerCase().contains('chest') ||
-               namaWorkout.toLowerCase().contains('upper body') ||
-               namaWorkout.toLowerCase().contains('strength')) {
+    } else if (workoutCategory.contains('strength') || 
+               workoutCategory.contains('muscle') ||
+               workoutCategory.contains('strength training')) {
       return Icons.fitness_center;
-    } else if (kategori.toLowerCase().contains('hiit')) {
+    } else if (workoutCategory.contains('hiit')) {
       return Icons.flash_on;
-    } else if (equipment.toLowerCase().contains('bodyweight') || 
-               equipment.toLowerCase().contains('no equipment')) {
+    } else if (equipment.toLowerCase().contains('no equipment') || 
+               equipment.toLowerCase().contains('bodyweight') ||
+               equipment.toLowerCase().contains('tidak ada')) {
       return Icons.accessibility;
     }
-    return Icons.sports_gymnastics;
+    
+    return Icons.sports_gymnastics; // Icon default
   }
 
-  // Get workout color berdasarkan kategori
+  // Get workout color berdasarkan nama workout baru
   int get workoutColor {
-    if (kategori.toLowerCase().contains('yoga') || deskripsi.toLowerCase().contains('yoga')) {
+    final workoutName = namaWorkout.toLowerCase();
+    
+    // Warna berdasarkan jenis latihan
+    if (workoutName.contains('push up')) {
+      return 0xFF4FC3F7; // Biru muda untuk push up (latihan dasar)
+    } else if (workoutName.contains('shoulder press')) {
+      return 0xFF66BB6A; // Hijau untuk shoulder press (latihan bahu)
+    } else if (workoutName.contains('t bar row')) {
+      return 0xFFFF9800; // Orange untuk t bar row (latihan punggung)
+    }
+    
+    // Fallback berdasarkan kategori
+    final workoutCategory = kategori.toLowerCase();
+    if (workoutCategory.contains('yoga') || deskripsi.toLowerCase().contains('yoga')) {
       return 0xFF66BB6A; // Hijau untuk yoga
-    } else if (kategori.toLowerCase().contains('cardio') || deskripsi.toLowerCase().contains('cardio')) {
+    } else if (workoutCategory.contains('cardio') || deskripsi.toLowerCase().contains('cardio')) {
       return 0xFFEF5350; // Merah untuk cardio
-    } else if (kategori.toLowerCase().contains('strength') || 
-               kategori.toLowerCase().contains('muscle')) {
+    } else if (workoutCategory.contains('strength') || 
+               workoutCategory.contains('muscle')) {
       return 0xFF4FC3F7; // Biru untuk strength
-    } else if (kategori.toLowerCase().contains('hiit')) {
+    } else if (workoutCategory.contains('hiit')) {
       return 0xFFFF9800; // Orange untuk HIIT
     }
+    
     return 0xFFAF69EE; // Ungu default
   }
 
@@ -178,10 +206,105 @@ class Workout {
   String get categoryDisplay {
     if (equipment.toLowerCase().contains('no equipment') || 
         equipment.toLowerCase().contains('bodyweight') ||
+        equipment.toLowerCase().contains('tidak ada') ||
         equipment.isEmpty) {
       return 'Without Equipment';
     }
     return 'With Equipment';
+  }
+
+  // Get workout type description (lebih spesifik berdasarkan nama workout)
+  String get workoutTypeDescription {
+    final workoutName = namaWorkout.toLowerCase();
+    
+    if (workoutName.contains('push up')) {
+      return 'Upper Body Strength';
+    } else if (workoutName.contains('shoulder press')) {
+      return 'Shoulder Building';
+    } else if (workoutName.contains('t bar row')) {
+      return 'Back Development';
+    }
+    
+    return kategori; // Fallback ke kategori
+  }
+
+  // Get display title (nama workout dengan styling)
+  String get displayTitle {
+    final workoutName = namaWorkout;
+    
+    // Return nama workout asli (sudah sederhana)
+    return workoutName;
+  }
+
+  // Get subtitle untuk card
+  String get workoutSubtitle {
+    if (jadwal != null) {
+      return '${jadwal!.namaJadwal} • ${jadwal!.formattedTime}';
+    }
+    return categoryDisplay;
+  }
+
+  // Check if workout is equipment-based
+  bool get requiresEquipment {
+    return !(equipment.toLowerCase().contains('no equipment') || 
+             equipment.toLowerCase().contains('bodyweight') ||
+             equipment.toLowerCase().contains('tidak ada'));
+  }
+
+  // Get equipment list untuk display
+  List<String> get equipmentList {
+    if (equipment.isEmpty || equipment.toLowerCase().contains('tidak ada')) {
+      return ['Bodyweight Only'];
+    }
+    
+    // Split equipment string by commas or other separators
+    return equipment.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  }
+
+  // Get difficulty level estimation
+  String get difficultyLevel {
+    final workoutName = namaWorkout.toLowerCase();
+    final reps = exercises;
+    
+    if (workoutName.contains('push up')) {
+      if (reps >= 10) return 'Advanced';
+      if (reps >= 6) return 'Intermediate';
+      return 'Beginner';
+    } else if (workoutName.contains('shoulder press')) {
+      if (reps >= 8) return 'Advanced';
+      if (reps >= 5) return 'Intermediate';
+      return 'Beginner';
+    } else if (workoutName.contains('t bar row')) {
+      if (reps >= 8) return 'Advanced';
+      if (reps >= 5) return 'Intermediate';
+      return 'Beginner';
+    }
+    
+    return 'Moderate'; // Default
+  }
+
+  // Get primary muscle groups targeted
+  List<String> get targetMuscleGroups {
+    final workoutName = namaWorkout.toLowerCase();
+    
+    if (workoutName.contains('push up')) {
+      return ['Chest', 'Shoulders', 'Triceps'];
+    } else if (workoutName.contains('shoulder press')) {
+      return ['Shoulders', 'Triceps', 'Upper Chest'];
+    } else if (workoutName.contains('t bar row')) {
+      return ['Back', 'Biceps', 'Shoulders'];
+    }
+    
+    // Fallback berdasarkan deskripsi
+    if (deskripsi.toLowerCase().contains('chest') || deskripsi.toLowerCase().contains('dada')) {
+      return ['Chest', 'Shoulders'];
+    } else if (deskripsi.toLowerCase().contains('back') || deskripsi.toLowerCase().contains('punggung')) {
+      return ['Back', 'Biceps'];
+    } else if (deskripsi.toLowerCase().contains('shoulder') || deskripsi.toLowerCase().contains('bahu')) {
+      return ['Shoulders'];
+    }
+    
+    return ['Full Body'];
   }
 }
 
@@ -228,6 +351,10 @@ class JadwalInfo {
     } catch (e) {
       return jam;
     }
+  }
+
+  String get formattedDate {
+    return '${tanggal.day}/${tanggal.month}/${tanggal.year}';
   }
 }
 
@@ -306,6 +433,26 @@ class WorkoutResponse {
       ..sort((a, b) => a.jadwal!.jam.compareTo(b.jadwal!.jam));
     
     return sorted.isNotEmpty ? sorted.first : notStartedWorkouts.first;
+  }
+
+  // Method untuk mengelompokkan workout berdasarkan jenisnya
+  Map<String, List<Workout>> groupByWorkoutType() {
+    final Map<String, List<Workout>> groups = {};
+    
+    for (final workout in workouts) {
+      final type = workout.namaWorkout;
+      if (!groups.containsKey(type)) {
+        groups[type] = [];
+      }
+      groups[type]!.add(workout);
+    }
+    
+    return groups;
+  }
+
+  // Method untuk mendapatkan unique workout types
+  List<String> get uniqueWorkoutTypes {
+    return workouts.map((w) => w.namaWorkout).toSet().toList();
   }
 }
 
@@ -438,6 +585,7 @@ class WorkoutService {
         'next_workout': nextWorkout,
         'total_workouts': workoutResponse.totalWorkouts,
         'date': workoutResponse.date,
+        'unique_types': workoutResponse.uniqueWorkoutTypes,
       },
     };
   }
@@ -640,6 +788,49 @@ class WorkoutService {
       'success': false,
       'message': 'Gagal mengambil workout history setelah beberapa percobaan',
       'data': null,
+    };
+  }
+
+  // Method baru: mendapatkan workout berdasarkan jenis
+  static Future<Map<String, dynamic>> getWorkoutsByType(String workoutType) async {
+    final result = await getTodayWorkouts();
+    
+    if (!result['success'] || result['data'] == null) {
+      return result;
+    }
+    
+    final WorkoutResponse workoutResponse = result['data'];
+    final filteredWorkouts = workoutResponse.workouts
+        .where((workout) => workout.namaWorkout.toLowerCase() == workoutType.toLowerCase())
+        .toList();
+    
+    return {
+      'success': true,
+      'message': 'Workouts berhasil difilter',
+      'data': filteredWorkouts,
+      'total': filteredWorkouts.length,
+    };
+  }
+
+  // Method untuk mendapatkan summary workout types
+  static Future<Map<String, dynamic>> getWorkoutTypeSummary() async {
+    final result = await getTodayWorkouts();
+    
+    if (!result['success'] || result['data'] == null) {
+      return result;
+    }
+    
+    final WorkoutResponse workoutResponse = result['data'];
+    final grouped = workoutResponse.groupByWorkoutType();
+    final summary = grouped.map((key, value) => MapEntry(key, value.length));
+    
+    return {
+      'success': true,
+      'message': 'Workout type summary berhasil diambil',
+      'data': {
+        'summary': summary,
+        'total_types': summary.length,
+      },
     };
   }
 }

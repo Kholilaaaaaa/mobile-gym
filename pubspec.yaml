@@ -24,6 +24,15 @@ dependencies:
   json_annotation: ^4.9.0
   http_parser: ^4.1.2
   intl: ^0.20.2
+  provider: ^6.1.2
+  camera: ^0.11.3
+  permission_handler: ^12.0.1
+  google_mlkit_pose_detection: ^0.14.0
+  tflite_flutter: ^0.12.1
+  image: ^4.7.2
+  path_provider: ^2.1.5
+  flutter_rating_stars: ^1.1.0 
+  thinksys_mediapipe_plugin: ^0.0.12
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +45,9 @@ flutter:
   assets:
     - assets/
     - assets/images/google_logo.png
+    - assets/models/push-up/pushup_model.tflite
+    - assets/models/push-up/meta.json
+    - assets/models/Shoulder Press/model_Shoulder_Press.tflite
+    - assets/models/Shoulder Press/meta.json
+    - assets/models/t bar row/model_t_bar_row.tflite
+    - assets/models/t bar row/meta.json

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_application_1/service/workout_services.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_application_1/providers/theme_provider.dart';
+import 'camera.dart';
+import 'dart:convert';
 
 /// ================= PALETTE WARNA UNGU =================
 class PurplePalette {
@@ -100,6 +104,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
           .where((workout) =>
               !workout.equipment.toLowerCase().contains('no equipment') &&
               !workout.equipment.toLowerCase().contains('bodyweight') &&
+              !workout.equipment.toLowerCase().contains('tidak ada') &&
               workout.equipment.isNotEmpty)
           .toList();
     } else {
@@ -107,6 +112,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
           .where((workout) =>
               workout.equipment.toLowerCase().contains('no equipment') ||
               workout.equipment.toLowerCase().contains('bodyweight') ||
+              workout.equipment.toLowerCase().contains('tidak ada') ||
               workout.equipment.isEmpty)
           .toList();
     }
@@ -123,9 +129,9 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
 
   IconData _getStatusIcon(Workout workout) {
     if (workout.isCompleted) {
-      return FontAwesomeIcons.checkCircle;
+      return FontAwesomeIcons.circleCheck;
     } else if (workout.isStarted) {
-      return FontAwesomeIcons.playCircle;
+      return FontAwesomeIcons.circlePlay;
     }
     return FontAwesomeIcons.clock;
   }
@@ -134,7 +140,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
     if (workout.kategori.toLowerCase().contains('yoga')) {
       return FontAwesomeIcons.spa;
     } else if (workout.kategori.toLowerCase().contains('cardio')) {
-      return FontAwesomeIcons.running;
+      return FontAwesomeIcons.personRunning;
     } else if (workout.kategori.toLowerCase().contains('strength') ||
         workout.kategori.toLowerCase().contains('muscle')) {
       return FontAwesomeIcons.dumbbell;
@@ -143,18 +149,18 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(
-            color: PurplePalette.orchid,
+            color: Theme.of(context).primaryColor,
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
             'Memuat data workout...',
             style: TextStyle(
-              color: PurplePalette.textSecondary,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               fontSize: 16,
             ),
           ),
@@ -169,15 +175,15 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(
-            FontAwesomeIcons.exclamationTriangle,
+            FontAwesomeIcons.triangleExclamation,
             color: PurplePalette.error,
             size: 64,
           ),
           const SizedBox(height: 20),
           Text(
             _errorMessage,
-            style: const TextStyle(
-              color: PurplePalette.textPrimary,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w500,
             ),
@@ -187,7 +193,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
           ElevatedButton(
             onPressed: _loadWorkouts,
             style: ElevatedButton.styleFrom(
-              backgroundColor: PurplePalette.accent,
+              backgroundColor: Theme.of(context).primaryColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -207,29 +213,29 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
   }
 
   Widget _buildEmptyState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             FontAwesomeIcons.dumbbell,
-            color: PurplePalette.lilac,
+            color: Theme.of(context).primaryColor.withOpacity(0.7),
             size: 64,
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
             'Tidak ada workout hari ini',
             style: TextStyle(
-              color: PurplePalette.textPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Text(
             'Lihat jadwal workout untuk menambahkan kegiatan',
             style: TextStyle(
-              color: PurplePalette.textSecondary,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               fontSize: 14,
             ),
             textAlign: TextAlign.center,
@@ -246,13 +252,28 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
 
     return GestureDetector(
       onTap: () {
-        // TODO: navigasi ke halaman camera workout
+        debugPrint("Tapped on workout: ${workout.namaWorkout}");
+        
+        // Navigasi ke halaman camera workout dengan data
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CameraWorkoutPage(
+              workoutName: workout.namaWorkout,
+              workoutId: workout.id.toString(),
+              workoutType: workout.workoutTypeDescription,
+              targetMuscles: workout.targetMuscleGroups,
+              difficulty: workout.difficultyLevel,
+              equipment: workout.equipmentList,
+            ),
+          ),
+        );
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         child: Container(
           decoration: BoxDecoration(
-            color: PurplePalette.cardBackground,
+            color: Theme.of(context).primaryColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: PurplePalette.mauve.withOpacity(0.3),
@@ -260,7 +281,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
             ),
             boxShadow: [
               BoxShadow(
-                color: PurplePalette.violet.withOpacity(0.1),
+                color: Colors.black.withOpacity(0.2),
                 blurRadius: 10,
                 spreadRadius: 1,
                 offset: const Offset(0, 4),
@@ -279,14 +300,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            PurplePalette.orchid.withOpacity(0.3),
-                            PurplePalette.lavender.withOpacity(0.1),
-                          ],
-                        ),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: PurplePalette.orchid.withOpacity(0.5),
@@ -296,20 +310,74 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                       child: Center(
                         child: Icon(
                           workoutIcon,
-                          color: PurplePalette.orchid,
+                          color: Theme.of(context).primaryColor,
                           size: 20,
                         ),
                       ),
                     ),
-                    IconButton(
-                      onPressed: () {
-                        // TODO: Show workout actions
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'detail') {
+                          // Show workout detail
+                          _showWorkoutDetail(workout);
+                        } else if (value == 'start') {
+                          // Navigasi ke halaman camera realtime
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => CameraWorkoutPage(
+                                workoutName: workout.namaWorkout,
+                                workoutId: workout.id.toString(),
+                                workoutType: workout.workoutTypeDescription,
+                                targetMuscles: workout.targetMuscleGroups,
+                                difficulty: workout.difficultyLevel,
+                                equipment: workout.equipmentList,
+                              ),
+                            ),
+                          );
+                        }
                       },
-                      icon: const Icon(
-                        FontAwesomeIcons.ellipsisVertical,
-                        color: PurplePalette.textSecondary,
-                        size: 20,
+                      icon: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            FontAwesomeIcons.ellipsisVertical,
+                            color: Theme.of(context).primaryColor,
+                            size: 16,
+                          ),
+                        ),
                       ),
+                      itemBuilder: (context) => [
+                        const PopupMenuItem<String>(
+                          value: 'detail',
+                          child: Row(
+                            children: [
+                              Icon(FontAwesomeIcons.circleInfo, size: 16),
+                              SizedBox(width: 8),
+                              Text('Detail'),
+                            ],
+                          ),
+                        ),
+                        if (!workout.isCompleted)
+                          const PopupMenuItem<String>(
+                            value: 'start',
+                            child: Row(
+                              children: [
+                                Icon(FontAwesomeIcons.play, size: 16),
+                                SizedBox(width: 8),
+                                Text('Mulai Workout'),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -317,7 +385,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                 Text(
                   workout.namaWorkout,
                   style: const TextStyle(
-                    color: PurplePalette.textPrimary,
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -328,7 +396,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                 Text(
                   workout.deskripsi,
                   style: const TextStyle(
-                    color: PurplePalette.textSecondary,
+                    color: Color.fromARGB(255, 237, 237, 237),
                     fontSize: 12,
                   ),
                   maxLines: 2,
@@ -344,14 +412,15 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: PurplePalette.orchid.withOpacity(0.1),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: PurplePalette.orchid.withOpacity(0.3),
                         ),
                       ),
                       child: Text(
-                        workout.equipment.isNotEmpty
+                        workout.equipment.isNotEmpty && 
+                        !workout.equipment.toLowerCase().contains('tidak ada')
                             ? workout.equipment
                             : 'No Equipment',
                         style: const TextStyle(
@@ -369,7 +438,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: statusColor.withOpacity(0.3),
@@ -403,14 +472,14 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                     if (workout.jadwal != null) ...[
                       const Icon(
                         FontAwesomeIcons.clock,
-                        color: PurplePalette.textSecondary,
+                        color: Colors.white,
                         size: 12,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         workout.jadwal!.formattedTime,
                         style: const TextStyle(
-                          color: PurplePalette.textSecondary,
+                          color: Colors.white,
                           fontSize: 12,
                         ),
                       ),
@@ -418,14 +487,14 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                     ],
                     const Icon(
                       FontAwesomeIcons.listCheck,
-                      color: PurplePalette.textSecondary,
+                      color: Colors.white,
                       size: 12,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       workout.formattedExercises,
                       style: const TextStyle(
-                        color: PurplePalette.textSecondary,
+                        color: Colors.white,
                         fontSize: 12,
                       ),
                     ),
@@ -437,16 +506,13 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: PurplePalette.wildberry.withOpacity(0.2),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: PurplePalette.wildberry,
-                          ),
                         ),
                         child: Text(
                           workout.jadwal!.kategoriJadwal,
-                          style: const TextStyle(
-                            color: PurplePalette.lavender,
+                          style: TextStyle(
+                            color: Theme.of(context).primaryColor,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -463,20 +529,177 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
     );
   }
 
+  String _getExercisesCount(Workout workout) {
+    // Menggunakan formattedExercises dari model Workout
+    return workout.formattedExercises;
+  }
+
+  void _showWorkoutDetail(Workout workout) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          workout.namaWorkout,
+          style: TextStyle(
+            color: Theme.of(context).primaryColor,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                workout.deskripsi,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildDetailRow(
+                'Equipment',
+                workout.equipment.isNotEmpty && 
+                !workout.equipment.toLowerCase().contains('tidak ada')
+                    ? workout.equipment
+                    : 'No Equipment',
+                FontAwesomeIcons.dumbbell,
+              ),
+              _buildDetailRow(
+                'Category',
+                workout.kategori,
+                FontAwesomeIcons.tag,
+              ),
+              _buildDetailRow(
+                'Status',
+                workout.statusText,
+                workout.isCompleted 
+                  ? FontAwesomeIcons.circleCheck 
+                  : workout.isStarted 
+                    ? FontAwesomeIcons.circlePlay 
+                    : FontAwesomeIcons.clock,
+                color: _getStatusColor(workout),
+              ),
+              _buildDetailRow(
+                'Difficulty',
+                workout.difficultyLevel,
+                FontAwesomeIcons.chartLine,
+              ),
+              if (workout.targetMuscleGroups.isNotEmpty)
+                _buildDetailRow(
+                  'Target Muscles',
+                  workout.targetMuscleGroups.join(', '),
+                  FontAwesomeIcons.bullseye,
+                ),
+              if (workout.jadwal != null) ...[
+                _buildDetailRow(
+                  'Schedule',
+                  '${workout.jadwal!.formattedTime} (${workout.jadwal!.kategoriJadwal})',
+                  FontAwesomeIcons.calendar,
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Text(
+                'Exercises:',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                workout.formattedExercises,
+                style: const TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // Navigasi ke camera page dari detail
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CameraWorkoutPage(
+                    workoutName: workout.namaWorkout,
+                    workoutId: workout.id.toString(),
+                    workoutType: workout.workoutTypeDescription,
+                    targetMuscles: workout.targetMuscleGroups,
+                    difficulty: workout.difficultyLevel,
+                    equipment: workout.equipmentList,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Mulai Workout'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value, IconData icon, {Color? color}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            size: 16,
+            color: color ?? Theme.of(context).primaryColor,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).primaryColor.withOpacity(0.7),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    Provider.of<ThemeProvider>(context);
     final filteredWorkouts = _getFilteredWorkouts();
 
     return Scaffold(
-      backgroundColor: PurplePalette.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: PurplePalette.background,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
+        automaticallyImplyLeading: false,
+        title: Text(
           "Workout Plan",
           style: TextStyle(
-            color: PurplePalette.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 26,
             fontWeight: FontWeight.bold,
             fontFamily: 'Poppins',
@@ -485,9 +708,9 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
         actions: [
           IconButton(
             onPressed: _loadWorkouts,
-            icon: const Icon(
+            icon: Icon(
               Icons.refresh,
-              color: PurplePalette.lavender,
+              color: Theme.of(context).primaryColor,
             ),
           ),
         ],
@@ -495,9 +718,10 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
       body: SafeArea(
         child: Column(
           children: [
+            const SizedBox(height: 20),
             /// ================= FILTER BUTTONS =================
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: SizedBox(
                 height: 40,
                 child: ListView.builder(
@@ -518,28 +742,40 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                           gradient: _selectedCategory == index
                               ? LinearGradient(
                                   colors: [
-                                    _categoryColors[index].withOpacity(0.8),
-                                    _categoryColors[index],
+                                    Theme.of(context)
+                                        .primaryColor
+                                        .withOpacity(0.8),
+                                    Theme.of(context).primaryColor,
                                   ],
                                 )
                               : null,
                           color: _selectedCategory == index
-                              ? null
-                              : PurplePalette.cardBackground,
+                              ? Theme.of(context).primaryColor
+                              : Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: _selectedCategory == index
-                                ? _categoryColors[index]
-                                : PurplePalette.mauve.withOpacity(0.5),
+                                ? Theme.of(context).primaryColor
+                                : Theme.of(context).primaryColor,
                           ),
+                          boxShadow: _selectedCategory == index
+                              ? [
+                                  BoxShadow(
+                                    color:
+                                        _categoryColors[index].withOpacity(0.3),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : null,
                         ),
                         child: Center(
                           child: Text(
                             _categories[index],
                             style: TextStyle(
                               color: _selectedCategory == index
-                                  ? PurplePalette.textPrimary
-                                  : PurplePalette.textSecondary,
+                                  ? Colors.white
+                                  : Theme.of(context).primaryColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -564,8 +800,8 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                         : _selectedCategory == 1
                             ? "With Equipment"
                             : "Without Equipment",
-                    style: const TextStyle(
-                      color: PurplePalette.textPrimary,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -577,16 +813,13 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: PurplePalette.wildberry.withOpacity(0.2),
+                        color: Theme.of(context).primaryColor,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: PurplePalette.wildberry,
-                        ),
                       ),
                       child: Text(
                         "${filteredWorkouts.length} items",
                         style: const TextStyle(
-                          color: PurplePalette.lavender,
+                          color: PurplePalette.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -606,6 +839,7 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                       : filteredWorkouts.isEmpty
                           ? _buildEmptyState()
                           : SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 8,
