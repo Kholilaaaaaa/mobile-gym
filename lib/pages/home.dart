@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/pages/camera.dart';
+import 'package:flutter_application_1/pages/camera_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_application_1/providers/theme_provider.dart';
@@ -280,9 +280,9 @@ class _HomePageState extends State<HomePage> {
                   Navigator.push(
                   context,
                   MaterialPageRoute(
-                  builder: (context) => CameraWorkoutPage(
+                  builder: (context) => CameraScreen(
                   workoutName: workout.namaWorkout,
-                  workoutId: workout.id.toString(),
+                  workoutId: workout.id.toString(), targetMuscles: [], difficulty: '', equipment: '', workoutType: '',
                   ),
                   ),
                   );

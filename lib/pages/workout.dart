@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/pages/camera_screen.dart'; // Import CameraScreen yang baru
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_application_1/service/workout_services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_application_1/providers/theme_provider.dart';
-import 'camera.dart';
+
 import 'dart:convert';
 
 /// ================= PALETTE WARNA UNGU =================
@@ -254,17 +255,29 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
       onTap: () {
         debugPrint("Tapped on workout: ${workout.namaWorkout}");
         
-        // Navigasi ke halaman camera workout dengan data
+        // Cek tipe exercise dari nama workout
+        String exerciseType = 'pushup'; // default
+        final workoutName = workout.namaWorkout.toLowerCase();
+        
+        if (workoutName.contains('push up') || workoutName.contains('push-up')) {
+          exerciseType = 'pushup';
+        } else if (workoutName.contains('shoulder press')) {
+          exerciseType = 'shoulder_press';
+        } else if (workoutName.contains('t bar row') || workoutName.contains('t-bar row')) {
+          exerciseType = 't_bar_row';
+        }
+        
+        // Navigasi ke CameraScreen (WebView version)
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => CameraWorkoutPage(
+            builder: (context) => CameraScreen(
               workoutName: workout.namaWorkout,
               workoutId: workout.id.toString(),
               workoutType: workout.workoutTypeDescription,
               targetMuscles: workout.targetMuscleGroups,
               difficulty: workout.difficultyLevel,
-              equipment: workout.equipmentList,
+              equipment: workout.equipmentList.join(', '),
             ),
           ),
         );
@@ -321,17 +334,17 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
                           // Show workout detail
                           _showWorkoutDetail(workout);
                         } else if (value == 'start') {
-                          // Navigasi ke halaman camera realtime
+                          // Navigasi ke halaman camera
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => CameraWorkoutPage(
+                              builder: (context) => CameraScreen(
                                 workoutName: workout.namaWorkout,
                                 workoutId: workout.id.toString(),
                                 workoutType: workout.workoutTypeDescription,
                                 targetMuscles: workout.targetMuscleGroups,
                                 difficulty: workout.difficultyLevel,
-                                equipment: workout.equipmentList,
+                                equipment: workout.equipmentList.join(', '),
                               ),
                             ),
                           );
@@ -529,11 +542,6 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
     );
   }
 
-  String _getExercisesCount(Workout workout) {
-    // Menggunakan formattedExercises dari model Workout
-    return workout.formattedExercises;
-  }
-
   void _showWorkoutDetail(Workout workout) {
     showDialog(
       context: context,
@@ -627,13 +635,13 @@ class _WorkoutPlanPageState extends State<WorkoutPlanPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => CameraWorkoutPage(
+                  builder: (context) => CameraScreen(
                     workoutName: workout.namaWorkout,
                     workoutId: workout.id.toString(),
                     workoutType: workout.workoutTypeDescription,
                     targetMuscles: workout.targetMuscleGroups,
                     difficulty: workout.difficultyLevel,
-                    equipment: workout.equipmentList,
+                    equipment: workout.equipmentList.join(', '),
                   ),
                 ),
               );

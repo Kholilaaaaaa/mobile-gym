@@ -30,6 +30,8 @@ class ThemeProvider extends ChangeNotifier {
         return ThemeMode.system;
     }
   }
+
+  Null get isDarkMode => null;
   
   Future<void> _loadThemePreference() async {
     try {
